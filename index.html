@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Uma Surpresa pra Você 🎂</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(135deg,#ff4b7d,#ff9a5a);
+  color:white;
+  text-align:center;
+  overflow-x:hidden;
+}
+
+/* container */
+.container{
+  padding:25px 16px 40px;
+  max-width:900px;
+  margin:auto;
+}
+
+h1{
+  font-size:36px;
+  margin:10px 0 6px;
+}
+
+p{
+  font-size:18px;
+  max-width:650px;
+  margin:0 auto 20px;
+  line-height:1.5;
+}
+
+/* slideshow */
+.slideshow{
+  position:relative;
+  width:100%;
+  max-width:500px;
+  margin:20px auto;
+}
+
+.slide{
+  display:none;
+}
+
+.slide img{
+  width:100%;
+  border-radius:18px;
+  box-shadow:0 12px 25px rgba(0,0,0,.35);
+}
+
+/* hearts */
+.heart{
+  position:fixed;
+  top:-10px;
+  font-size:20px;
+  animation:fall linear forwards;
+  pointer-events:none;
+}
+
+@keyframes fall{
+  to{
+    transform:translateY(110vh);
+    opacity:0;
+  }
+}
+
+/* surprise button */
+#surpresaBtn{
+  background:white;
+  color:#ff4b7d;
+  border:none;
+  padding:14px 26px;
+  font-size:18px;
+  border-radius:30px;
+  cursor:pointer;
+  box-shadow:0 5px 15px rgba(0,0,0,.3);
+  margin-top:10px;
+}
+
+/* surprise overlay */
+#surpresa{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.8);
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  z-index:10;
+}
+
+#surpresa h2{
+  font-size:40px;
+  margin:10px;
+}
+
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+
+footer{
+  margin-top:30px;
+  font-size:14px;
+  opacity:.85;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎉 Feliz Aniversário ❤️</h1>
+
+<p>
+Hoje é um dia muito especial porque é o seu dia.  
+Que sua vida seja cheia de felicidade, amor e sonhos realizados.  
+Obrigado por todos os momentos incríveis ao seu lado. 🎂
+</p>
+
+<!-- slideshow -->
+<div class="slideshow">
+  <div class="slide"><img src="foto1.jpg"></div>
+  <div class="slide"><img src="foto2.jpg"></div>
+  <div class="slide"><img src="foto3.jpg"></div>
+  <div class="slide"><img src="foto4.jpg"></div>
+</div>
+
+<button id="surpresaBtn">🎁 Abrir Surpresa</button>
+
+<footer>
+Feito com carinho ❤️
+</footer>
+
+</div>
+
+<!-- surprise screen -->
+<div id="surpresa">
+<h2>🎂 Parabéns!!! 🎉</h2>
+<p>Que seu dia seja maravilhoso! ❤️</p>
+</div>
+
+<canvas id="confete"></canvas>
+
+<!-- música -->
+<audio id="musica" autoplay loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8e37eab34.mp3?filename=happy-birthday-to-you-piano-version-13976.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* slideshow automático */
+let slideIndex = 0;
+const slides = document.querySelectorAll(".slide");
+
+function mostrarSlides(){
+  slides.forEach(s => s.style.display="none");
+  slideIndex++;
+  if(slideIndex>slides.length) slideIndex=1;
+  slides[slideIndex-1].style.display="block";
+  setTimeout(mostrarSlides,3000);
+}
+
+mostrarSlides();
+
+/* hearts falling */
+function criarCoracao(){
+  const heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML="❤️";
+  heart.style.left=Math.random()*100+"vw";
+  heart.style.animationDuration=(3+Math.random()*4)+"s";
+  document.body.appendChild(heart);
+
+  setTimeout(()=>heart.remove(),7000);
+}
+
+setInterval(criarCoracao,300);
+
+/* surprise + confetti */
+const btn=document.getElementById("surpresaBtn");
+const tela=document.getElementById("surpresa");
+
+btn.onclick=()=>{
+  tela.style.display="flex";
+  iniciarConfete();
+};
+
+/* confetti */
+function iniciarConfete(){
+  const canvas=document.getElementById("confete");
+  const ctx=canvas.getContext("2d");
+
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+
+  const confetes=[];
+
+  for(let i=0;i<150;i++){
+    confetes.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height,
+      r:Math.random()*6+2,
+      d:Math.random()*canvas.height
+    });
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="white";
+    confetes.forEach(c=>{
+      ctx.beginPath();
+      ctx.arc(c.x,c.y,c.r,0,Math.PI*2);
+      ctx.fill();
+    });
+    atualizar();
+  }
+
+  function atualizar(){
+    confetes.forEach(c=>{
+      c.y+=2;
+      if(c.y>canvas.height){
+        c.y=0;
+        c.x=Math.random()*canvas.width;
+      }
+    });
+  }
+
+  setInterval(draw,20);
+}
+
+</script>
+
+</body>
+</html>
